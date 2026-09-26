@@ -1,0 +1,8 @@
+springdoc:
+  api-docs:
+    enabled: ${DMS_OPENAPI_ENABLED:false}
+  swagger-ui:
+    enabled: ${DMS_OPENAPI_ENABLED:false}
+
+server:
+  forward-headers-strategy: framework

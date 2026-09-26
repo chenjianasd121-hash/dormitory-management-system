@@ -1,0 +1,1 @@
+package com.university.dormitory.module.fee.vo;import java.time.*;public record UtilityReadingVO(String id,String buildingId,String buildingName,String meterCode,String utilityType,LocalDate readingDate,String previousValue,String currentValue,String usageValue,String estimatedCost,String readerName,OffsetDateTime createdAt){}

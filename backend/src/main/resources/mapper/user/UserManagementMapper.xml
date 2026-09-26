@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.dormitory.module.user.mapper.UserManagementMapper">
+  <select id="pageStudents" resultType="com.university.dormitory.module.user.mapper.StudentListRow">
+    SELECT u.id, s.student_no, u.display_name AS name, s.college, s.major_class,
+           CASE WHEN ar.id IS NULL THEN NULL ELSE CONCAT(b.name, ' ', r.room_no, '-', bed.bed_no) END AS room,
+           u.phone, u.emergency_contact, u.enabled, u.version
+    FROM student_profile s JOIN sys_user u ON u.id=s.user_id AND u.deleted=0
+    LEFT JOIN accommodation_record ar ON ar.student_user_id=u.id AND ar.active_flag=1
+    LEFT JOIN dorm_bed bed ON bed.id=ar.bed_id LEFT JOIN dorm_room r ON r.id=bed.room_id
+    LEFT JOIN dorm_building b ON b.id=r.building_id
+    WHERE s.deleted=0
+    <if test="keyword != null and keyword != ''">
+      AND (s.student_no LIKE CONCAT('%', #{keyword}, '%') ESCAPE '\\'
+       OR u.display_name LIKE CONCAT('%', #{keyword}, '%') ESCAPE '\\')
+    </if>
+    <if test="enabled != null">AND u.enabled=#{enabled}</if>
+    <if test="restrictBuildings">
+      AND r.building_id IN
+      <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </if>
+    ORDER BY s.student_no
+  </select>
+  <select id="pageManagers" resultType="com.university.dormitory.module.user.mapper.ManagerListRow">
+    SELECT u.id, m.job_no, u.display_name AS name,
+           COALESCE(GROUP_CONCAT(b.name ORDER BY b.name SEPARATOR '、'), '暂未分配') AS buildings,
+           m.shift_name, u.phone, u.enabled, u.version
+    FROM dorm_manager_profile m JOIN sys_user u ON u.id=m.user_id AND u.deleted=0
+    LEFT JOIN manager_building mb ON mb.manager_user_id=u.id
+    LEFT JOIN dorm_building b ON b.id=mb.building_id
+    WHERE m.deleted=0
+    <if test="keyword != null and keyword != ''">
+      AND (m.job_no LIKE CONCAT('%', #{keyword}, '%') ESCAPE '\\'
+       OR u.display_name LIKE CONCAT('%', #{keyword}, '%') ESCAPE '\\')
+    </if>
+    <if test="enabled != null">AND u.enabled=#{enabled}</if>
+    GROUP BY u.id,m.job_no,u.display_name,m.shift_name,u.phone,u.enabled,u.version ORDER BY m.job_no
+  </select>
+  <select id="findStudentByUserId" resultType="com.university.dormitory.module.user.mapper.StudentListRow">
+    SELECT u.id, s.student_no, u.display_name AS name, s.college, s.major_class,
+           CASE WHEN ar.id IS NULL THEN NULL ELSE CONCAT(b.name, ' ', r.room_no, '-', bed.bed_no) END AS room,
+           u.phone, u.emergency_contact, u.enabled, u.version
+    FROM student_profile s JOIN sys_user u ON u.id=s.user_id AND u.deleted=0
+    LEFT JOIN accommodation_record ar ON ar.student_user_id=u.id AND ar.active_flag=1
+    LEFT JOIN dorm_bed bed ON bed.id=ar.bed_id LEFT JOIN dorm_room r ON r.id=bed.room_id
+    LEFT JOIN dorm_building b ON b.id=r.building_id
+    WHERE s.deleted=0 AND u.id=#{userId}
+  </select>
+  <insert id="assignRole">
+    INSERT INTO sys_user_role(user_id,role_id,created_at)
+    SELECT #{userId},id,#{createdAt} FROM sys_role WHERE code=#{roleCode} AND enabled=1
+  </insert>
+  <delete id="deleteBuildingAssignments">DELETE FROM manager_building WHERE manager_user_id=#{managerUserId}</delete>
+  <insert id="insertBuildingAssignment">
+    INSERT INTO manager_building(manager_user_id,building_id,created_at,created_by)
+    VALUES(#{managerUserId},#{buildingId},#{createdAt},#{createdBy})
+  </insert>
+  <select id="countExistingBuildings" resultType="long">
+    SELECT COUNT(*) FROM dorm_building WHERE deleted=0 AND id IN
+    <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+  </select>
+  <select id="listRoles" resultType="com.university.dormitory.module.user.mapper.UserManagementMapper$RoleRow">
+    SELECT r.id,r.code,r.name,r.data_scope,r.enabled,COUNT(ur.user_id) AS member_count
+    FROM sys_role r LEFT JOIN sys_user_role ur ON ur.role_id=r.id
+    GROUP BY r.id,r.code,r.name,r.data_scope,r.enabled ORDER BY r.id
+  </select>
+  <select id="listPermissions" resultType="com.university.dormitory.module.user.mapper.UserManagementMapper$PermissionRow">
+    SELECT id,code,name,module_code FROM sys_permission ORDER BY module_code,code
+  </select>
+</mapper>

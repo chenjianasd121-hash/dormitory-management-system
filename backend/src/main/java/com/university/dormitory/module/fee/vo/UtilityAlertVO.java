@@ -1,0 +1,1 @@
+package com.university.dormitory.module.fee.vo;import java.time.OffsetDateTime;public record UtilityAlertVO(String id,String eventNo,String buildingId,String buildingName,String utilityType,String severity,String title,String description,String status,String assigneeName,String resolution,OffsetDateTime resolvedAt,OffsetDateTime createdAt,int version){}

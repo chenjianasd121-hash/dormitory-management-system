@@ -1,0 +1,1 @@
+package com.university.dormitory.module.announcement.dto;import jakarta.validation.constraints.*;public record CreateAnnouncementRequest(@NotBlank @Size(max=200)String title,@NotBlank String content,@NotBlank @Pattern(regexp="ALL|BUILDING")String scopeType,@Positive Long buildingId){}

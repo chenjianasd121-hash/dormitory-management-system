@@ -1,0 +1,1 @@
+package com.university.dormitory.module.fee.dto;import jakarta.validation.constraints.NotBlank;import jakarta.validation.constraints.Size;public record VoidFeeBillRequest(@NotBlank @Size(max=500)String reason){}

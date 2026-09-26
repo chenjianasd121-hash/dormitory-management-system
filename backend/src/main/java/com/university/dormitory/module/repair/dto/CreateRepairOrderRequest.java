@@ -1,0 +1,1 @@
+package com.university.dormitory.module.repair.dto;import jakarta.validation.constraints.*;import java.util.List;public record CreateRepairOrderRequest(@NotBlank @Size(max=64)String clientRequestId,@NotBlank @Size(max=100)String title,@NotBlank @Size(max=1000)String description,@NotBlank @Size(max=40)String category,@Size(max=5)List<@Positive Long> attachmentIds){}

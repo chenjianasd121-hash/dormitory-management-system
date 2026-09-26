@@ -1,0 +1,1 @@
+package com.university.dormitory.module.fee.vo;import java.time.*;public record FeeBillVO(String id,String billNo,String studentId,String studentName,String buildingId,String buildingName,String billType,String billingPeriod,String amount,LocalDate dueDate,String status,OffsetDateTime paidAt,OffsetDateTime createdAt,int version){}

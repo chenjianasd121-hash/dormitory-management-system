@@ -1,0 +1,1 @@
+package com.university.dormitory.module.visitor.dto;import jakarta.validation.constraints.NotBlank;import jakarta.validation.constraints.Size;public record CancelVisitorApplicationRequest(@NotBlank @Size(max=500)String reason){}

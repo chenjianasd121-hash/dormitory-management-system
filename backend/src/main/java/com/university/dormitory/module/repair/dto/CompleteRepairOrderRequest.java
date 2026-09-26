@@ -1,0 +1,1 @@
+package com.university.dormitory.module.repair.dto;import jakarta.validation.constraints.NotBlank;import jakarta.validation.constraints.Size;public record CompleteRepairOrderRequest(@NotBlank @Size(max=500)String result){}

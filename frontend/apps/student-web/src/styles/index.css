@@ -1,0 +1,125 @@
+:root {
+  --student-page-background: #f4f8fb;
+  --student-surface: #fff;
+  --student-surface-muted: #f6f9fc;
+  --student-text-primary: #10213a;
+  --student-text-secondary: #61728c;
+  --student-text-tertiary: #8997aa;
+  --student-border: #dfe7ef;
+  --student-brand: #ff4b16;
+  --student-brand-hover: #e83c0a;
+  --student-brand-soft: #fff2ec;
+  --student-primary: #2176ed;
+  --student-primary-soft: #eaf3ff;
+  --student-success: #0aa45b;
+  --student-success-soft: #e9f8f0;
+  --student-warning-soft: #fff5e7;
+  --student-danger: #f23c48;
+  --student-danger-soft: #fff0f1;
+  --student-font-xs: 12px;
+  --student-font-sm: 14px;
+  --student-font-md: 16px;
+  --student-font-lg: 20px;
+  --student-space-1: 4px;
+  --student-space-2: 8px;
+  --student-space-3: 12px;
+  --student-space-4: 16px;
+  --student-space-5: 20px;
+  --student-space-6: 24px;
+  --student-space-7: 28px;
+  --student-space-8: 32px;
+  --student-radius-sm: 6px;
+  --student-radius-md: 10px;
+  --student-radius-lg: 12px;
+  --student-shadow-header: 0 1px 8px rgb(31, 58, 88, 0.05);
+  --student-shadow-card: 0 3px 12px rgb(31, 58, 88, 0.035);
+  --student-header-height: 72px;
+  --student-sidebar-width: 176px;
+  --student-z-header: 20;
+  color: var(--student-text-primary);
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  background: var(--student-page-background);
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:not(input, textarea):focus-visible {
+  outline: 3px solid rgb(33, 118, 237, 0.3);
+  outline-offset: 2px;
+}
+
+.el-input {
+  --el-input-focus-border-color: var(--student-brand);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.student-page {
+  min-width: 0;
+  padding: var(--student-space-6) var(--student-space-8) var(--student-space-8);
+}
+
+.student-page-heading {
+  margin-bottom: var(--student-space-5);
+}
+
+.student-page-heading h1 {
+  margin: 0;
+  color: var(--student-text-primary);
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.student-page-heading p {
+  margin: 7px 0 0;
+  color: var(--student-text-secondary);
+  font-size: var(--student-font-sm);
+}
+
+.student-card {
+  background: var(--student-surface);
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius-md);
+  box-shadow: var(--student-shadow-card);
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--student-brand);
+  --el-button-border-color: var(--student-brand);
+  --el-button-hover-bg-color: var(--student-brand-hover);
+  --el-button-hover-border-color: var(--student-brand-hover);
+}
+
+@media (width <= 900px) {
+  .student-page {
+    padding-right: var(--student-space-5);
+    padding-left: var(--student-space-5);
+  }
+}
+
+@media (width <= 540px) {
+  .student-page {
+    padding: var(--student-space-5) var(--student-space-3);
+  }
+}

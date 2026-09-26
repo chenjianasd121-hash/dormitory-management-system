@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.dormitory.module.dorm.mapper.BuildingMapper">
+ <select id="pageView" resultType="com.university.dormitory.module.dorm.vo.BuildingVO">
+  SELECT CAST(b.id AS CHAR) id,b.code,b.name,b.campus,b.floor_count,
+   COUNT(DISTINCT bed.id) total_beds,COALESCE(SUM(CASE WHEN bed.status='OCCUPIED' THEN 1 ELSE 0 END),0) occupied_beds,
+   COALESCE(GROUP_CONCAT(DISTINCT u.display_name ORDER BY u.display_name SEPARATOR '、'),'--') manager,
+   CASE WHEN b.enabled=1 THEN 'ACTIVE' ELSE 'INACTIVE' END status,b.version
+  FROM dorm_building b LEFT JOIN dorm_room r ON r.building_id=b.id AND r.deleted=0
+  LEFT JOIN dorm_bed bed ON bed.room_id=r.id AND bed.deleted=0
+  LEFT JOIN manager_building mb ON mb.building_id=b.id LEFT JOIN sys_user u ON u.id=mb.manager_user_id AND u.enabled=1 AND u.deleted=0
+  WHERE b.deleted=0
+  <if test="keyword != null and keyword != ''">AND (b.name LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\' OR b.code LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\')</if>
+  <if test="restricted">AND b.id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>
+  GROUP BY b.id,b.code,b.name,b.campus,b.floor_count,b.enabled,b.version ORDER BY b.code
+ </select>
+</mapper>

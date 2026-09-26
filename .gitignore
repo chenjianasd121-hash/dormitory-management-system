@@ -1,0 +1,22 @@
+.runtime/
+**/target/
+**/dist/
+**/node_modules/
+
+# 编辑器、测试产物与本地缓存
+.vscode/
+**/.cache/
+**/coverage/
+*.log
+测试报告/evidence/*
+!测试报告/evidence/*.ps1
+
+# 本地环境和密钥
+.env
+.env.local
+.env.*.local
+*.pem
+*.p12
+*.pfx
+*.jks
+*.key

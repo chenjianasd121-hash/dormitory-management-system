@@ -1,0 +1,1 @@
+package com.university.dormitory.module.announcement.vo;import java.time.OffsetDateTime;public record AnnouncementVO(String id,String title,String content,String scopeType,String buildingId,String buildingName,String status,String publisherName,OffsetDateTime publishedAt,OffsetDateTime createdAt,int version){}

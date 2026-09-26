@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.dormitory.module.accommodation.mapper.AccommodationApplicationMapper">
+ <select id="selectByIdForUpdate" resultType="com.university.dormitory.module.accommodation.entity.AccommodationApplicationEntity">SELECT id,request_no,client_request_id,student_user_id,application_type,desired_campus,desired_building_id,desired_room_type,planned_date,reason,status,assigned_bed_id,approver_user_id,decision_reason,decided_at,created_at,created_by,updated_at,updated_by,version FROM accommodation_application WHERE id=#{id} FOR UPDATE</select>
+ <select id="findByClientRequest" resultType="com.university.dormitory.module.accommodation.entity.AccommodationApplicationEntity">SELECT id,request_no,client_request_id,student_user_id,application_type,desired_campus,desired_building_id,desired_room_type,planned_date,reason,status,assigned_bed_id,approver_user_id,decision_reason,decided_at,created_at,created_by,updated_at,updated_by,version FROM accommodation_application WHERE student_user_id=#{studentId} AND client_request_id=#{clientRequestId} LIMIT 1</select>
+ <select id="countSubmitted" resultType="long">SELECT COUNT(*) FROM accommodation_application WHERE student_user_id=#{studentId} AND application_type=#{type} AND status='SUBMITTED'</select>
+ <select id="pageView" resultType="com.university.dormitory.module.accommodation.mapper.AccommodationApplicationRow">
+  SELECT a.id,a.request_no,a.student_user_id student_id,s.student_no,u.display_name student_name,a.application_type,a.desired_campus,a.desired_building_id,db.name desired_building_name,a.desired_room_type,a.planned_date,a.reason,a.status,a.assigned_bed_id,
+   CASE WHEN abed.id IS NULL THEN NULL ELSE CONCAT(ab.name,' ',ar.room_no,'-',abed.bed_no) END assigned_location,
+   a.decision_reason,a.created_at,a.decided_at,a.version
+  FROM accommodation_application a JOIN sys_user u ON u.id=a.student_user_id JOIN student_profile s ON s.user_id=u.id
+  LEFT JOIN dorm_building db ON db.id=a.desired_building_id
+  LEFT JOIN accommodation_record active ON active.student_user_id=a.student_user_id AND active.active_flag=1
+  LEFT JOIN dorm_bed current_bed ON current_bed.id=active.bed_id LEFT JOIN dorm_room current_room ON current_room.id=current_bed.room_id
+  LEFT JOIN dorm_bed abed ON abed.id=a.assigned_bed_id LEFT JOIN dorm_room ar ON ar.id=abed.room_id LEFT JOIN dorm_building ab ON ab.id=ar.building_id
+  WHERE 1=1 <if test="studentId != null">AND a.student_user_id=#{studentId}</if><if test="status != null and status != ''">AND a.status=#{status}</if><if test="type != null and type != ''">AND a.application_type=#{type}</if>
+  <if test="keyword != null and keyword != ''">AND (a.request_no LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\' OR s.student_no LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\' OR u.display_name LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\')</if>
+  <if test="restricted">AND COALESCE(a.desired_building_id,current_room.building_id) IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>
+  ORDER BY a.created_at DESC
+ </select>
+</mapper>

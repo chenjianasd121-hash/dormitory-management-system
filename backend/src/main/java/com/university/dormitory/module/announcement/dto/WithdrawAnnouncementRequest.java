@@ -1,0 +1,1 @@
+package com.university.dormitory.module.announcement.dto;import jakarta.validation.constraints.NotBlank;import jakarta.validation.constraints.Size;public record WithdrawAnnouncementRequest(@NotBlank @Size(max=500)String reason){}

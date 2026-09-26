@@ -1,0 +1,56 @@
+@import url('./variables.css');
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-ui);
+  background: var(--color-page-background);
+  font-synthesis: none;
+  text-rendering: optimizelegibility;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:not(input, textarea):focus-visible {
+  outline: 3px solid rgb(33, 118, 237, 0.3);
+  outline-offset: 2px;
+}
+
+.el-input {
+  --el-input-focus-border-color: var(--color-accent);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--color-accent);
+  --el-button-border-color: var(--color-accent);
+  --el-button-hover-bg-color: var(--color-accent-hover);
+  --el-button-hover-border-color: var(--color-accent-hover);
+  --el-button-active-bg-color: #cd3308;
+  --el-button-active-border-color: #cd3308;
+}
+
+.el-message-box__btns .el-button--primary {
+  --el-button-bg-color: var(--color-accent);
+  --el-button-border-color: var(--color-accent);
+}

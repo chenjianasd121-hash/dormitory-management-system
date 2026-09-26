@@ -1,0 +1,23 @@
+{
+  "name": "student-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "powershell.exe -NoProfile -File ..\\..\\..\\scripts\\dev.ps1 start",
+    "dev:raw": "vite --port 5173",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint src --max-warnings=0 && stylelint \"src/**/*.{css,vue}\"",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dorm/shared": "workspace:*",
+    "@element-plus/icons-vue": "^2.3.2",
+    "axios": "^1.12.2",
+    "element-plus": "^2.11.3",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.21",
+    "vue-router": "^4.5.1"
+  }
+}

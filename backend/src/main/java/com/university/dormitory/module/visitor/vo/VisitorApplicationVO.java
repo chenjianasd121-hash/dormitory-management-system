@@ -1,0 +1,1 @@
+package com.university.dormitory.module.visitor.vo;import java.time.OffsetDateTime;public record VisitorApplicationVO(String id,String requestNo,String studentId,String studentName,String buildingId,String buildingName,String visitorName,String visitorPhone,OffsetDateTime visitTime,String purpose,String status,String decisionReason,OffsetDateTime submittedAt,int version){}

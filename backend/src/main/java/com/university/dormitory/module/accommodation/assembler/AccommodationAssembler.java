@@ -1,0 +1,7 @@
+package com.university.dormitory.module.accommodation.assembler;
+import com.university.dormitory.common.util.BusinessTime;import com.university.dormitory.module.accommodation.mapper.*;import com.university.dormitory.module.accommodation.vo.*;import java.util.*;import org.springframework.stereotype.Component;
+@Component public class AccommodationAssembler {private final BusinessTime time;public AccommodationAssembler(BusinessTime t){time=t;}
+ public AccommodationRecordVO record(AccommodationRecordRow r){List<String> mates=r.getRoommateNames()==null||r.getRoommateNames().isBlank()?List.of():List.of(r.getRoommateNames().split("、"));return new AccommodationRecordVO(s(r.getId()),s(r.getStudentId()),r.getStudentNo(),r.getStudentName(),s(r.getBedId()),s(r.getBuildingId()),r.getCampus(),r.getBuildingName(),r.getRoomNo(),r.getBedNo(),r.getRoomType(),r.getStatus(),r.getCheckInDate(),r.getCheckOutDate(),r.getManagerName(),r.getManagerPhone(),mates,r.getVersion());}
+ public AccommodationApplicationVO application(AccommodationApplicationRow r){return new AccommodationApplicationVO(s(r.getId()),r.getRequestNo(),s(r.getStudentId()),r.getStudentNo(),r.getStudentName(),r.getApplicationType(),r.getDesiredCampus(),s(r.getDesiredBuildingId()),r.getDesiredBuildingName(),r.getDesiredRoomType(),r.getPlannedDate(),r.getReason(),r.getStatus(),s(r.getAssignedBedId()),r.getAssignedLocation(),r.getDecisionReason(),time.offset(r.getCreatedAt()),time.offset(r.getDecidedAt()),r.getVersion());}
+ private String s(Long v){return v==null?null:String.valueOf(v);}
+}

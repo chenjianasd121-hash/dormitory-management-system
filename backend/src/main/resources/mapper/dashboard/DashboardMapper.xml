@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.dormitory.module.dashboard.mapper.DashboardMapper">
+  <select id="overview" resultType="com.university.dormitory.module.dashboard.mapper.DashboardMapper$OverviewRow">
+    SELECT
+      (SELECT COALESCE(SUM(usage_value),0) FROM utility_reading ur WHERE ur.utility_type='WATER' AND ur.reading_date&gt;=#{start}
+        <if test="restricted"> AND ur.building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>) AS waterUsage,
+      (SELECT COALESCE(SUM(usage_value),0) FROM utility_reading ur WHERE ur.utility_type='ELECTRICITY' AND ur.reading_date&gt;=#{start}
+        <if test="restricted"> AND ur.building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>) AS electricityUsage,
+      (SELECT COALESCE(SUM(amount),0) FROM fee_bill fb WHERE fb.status!='VOID'
+        <if test="restricted"> AND fb.building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>) AS billAmount,
+      (SELECT COUNT(*) FROM utility_alert ua WHERE ua.status IN ('OPEN','PROCESSING')
+        <if test="restricted"> AND ua.building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>) AS openAlerts
+  </select>
+  <select id="usageTrend" resultType="com.university.dormitory.module.dashboard.mapper.DashboardMapper$TrendRow">
+    SELECT reading_date AS date,
+      COALESCE(SUM(CASE WHEN utility_type='WATER' THEN usage_value ELSE 0 END),0) AS water,
+      COALESCE(SUM(CASE WHEN utility_type='ELECTRICITY' THEN usage_value ELSE 0 END),0) AS electricity
+    FROM utility_reading WHERE reading_date &gt;= #{start}
+    <if test="restricted"> AND building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>
+    GROUP BY reading_date ORDER BY reading_date
+  </select>
+  <select id="occupancyRanking" resultType="com.university.dormitory.module.dashboard.mapper.DashboardMapper$RankingRow">
+    SELECT b.id AS buildingId,b.name AS buildingName,
+      COALESCE(SUM(CASE WHEN ur.utility_type='ELECTRICITY' THEN ur.usage_value ELSE 0 END),0) AS electricityUsage,
+      COALESCE(SUM(CASE WHEN ur.utility_type='WATER' THEN ur.usage_value ELSE 0 END),0) AS waterUsage,
+      (SELECT COALESCE(SUM(fb.amount),0) FROM fee_bill fb WHERE fb.building_id=b.id AND fb.status!='VOID') AS feeAmount
+    FROM dorm_building b LEFT JOIN utility_reading ur ON ur.building_id=b.id WHERE b.deleted=0
+    <if test="restricted"> AND b.id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>
+    GROUP BY b.id,b.name ORDER BY (SUM(CASE WHEN ur.utility_type='ELECTRICITY' THEN ur.usage_value ELSE 0 END)+SUM(CASE WHEN ur.utility_type='WATER' THEN ur.usage_value ELSE 0 END)) DESC,b.id LIMIT 10
+  </select>
+  <select id="latestAlerts" resultType="com.university.dormitory.module.dashboard.mapper.DashboardMapper$AlertRow">
+    SELECT a.id,a.event_no AS eventNo,b.name AS buildingName,a.severity,a.title,a.description,a.status,a.created_at AS createdAt
+    FROM utility_alert a JOIN dorm_building b ON b.id=a.building_id WHERE a.status IN ('OPEN','PROCESSING')
+    <if test="restricted"> AND a.building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>
+    ORDER BY FIELD(a.severity,'HIGH','MEDIUM','LOW'),a.created_at DESC LIMIT 5
+  </select>
+  <select id="billing" resultType="com.university.dormitory.module.dashboard.mapper.DashboardMapper$BillingRow">
+    SELECT COUNT(*) AS totalBills,SUM(CASE WHEN status='PAID' THEN 1 ELSE 0 END) AS paidBills,
+      COALESCE(SUM(CASE WHEN status!='VOID' THEN amount ELSE 0 END),0) AS totalAmount,
+      COALESCE(SUM(CASE WHEN status='PAID' THEN amount ELSE 0 END),0) AS paidAmount
+    FROM fee_bill WHERE 1=1
+    <if test="restricted"> AND building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>
+  </select>
+  <select id="latestActivities" resultType="com.university.dormitory.module.dashboard.mapper.DashboardMapper$ActivityRow">
+    SELECT id,action_code AS actionCode,summary,result,created_at AS createdAt FROM operation_audit_log
+    <if test="restricted">WHERE operator_user_id=#{operatorId}</if>
+    ORDER BY created_at DESC LIMIT 6
+  </select>
+</mapper>

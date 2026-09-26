@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.dormitory.module.file.mapper.FileMetadataMapper">
+  <select id="pageVisible" resultType="com.university.dormitory.module.file.entity.FileMetadataEntity">
+    SELECT * FROM file_metadata WHERE status='ACTIVE' <if test="!all">AND owner_user_id=#{ownerId}</if>
+    ORDER BY created_at DESC,id DESC
+  </select>
+  <update id="attach">
+    UPDATE file_metadata SET resource_type=#{resourceType},resource_id=#{resourceId},updated_at=CURRENT_TIMESTAMP(3),version=version+1
+    WHERE id=#{id} AND status='ACTIVE' AND resource_type IS NULL AND resource_id IS NULL
+  </update>
+  <select id="canManagerAccessRepair" resultType="boolean">
+    SELECT EXISTS(SELECT 1 FROM file_metadata f JOIN repair_attachment ra ON ra.file_id=f.id
+      JOIN repair_order ro ON ro.id=ra.repair_order_id JOIN dorm_room r ON r.id=ro.room_id
+      WHERE f.id=#{fileId} AND f.resource_type='REPAIR_ORDER' AND f.resource_id=ro.id
+      AND r.building_id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach>)
+  </select>
+</mapper>

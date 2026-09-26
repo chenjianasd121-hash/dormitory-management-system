@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: ${DMS_TEST_DB_URL}
+    username: ${DMS_TEST_DB_USERNAME}
+    password: ${DMS_TEST_DB_PASSWORD}
+  flyway:
+    clean-disabled: false
+
+app:
+  demo:
+    enabled: false

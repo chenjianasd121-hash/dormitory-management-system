@@ -1,0 +1,3 @@
+package com.university.dormitory.module.accommodation.dto;
+import com.university.dormitory.common.api.PageQuery;import jakarta.validation.constraints.Pattern;import jakarta.validation.constraints.Size;
+public class AccommodationQuery extends PageQuery {@Size(max=80)private String keyword;@Pattern(regexp="SUBMITTED|APPROVED|REJECTED|WITHDRAWN|ACTIVE|ENDED")private String status;@Pattern(regexp="CHECK_IN|TRANSFER|CHECK_OUT")private String applicationType;public String getKeyword(){return keyword;}public void setKeyword(String v){keyword=v;}public String getStatus(){return status;}public void setStatus(String v){status=v;}public String getApplicationType(){return applicationType;}public void setApplicationType(String v){applicationType=v;}}

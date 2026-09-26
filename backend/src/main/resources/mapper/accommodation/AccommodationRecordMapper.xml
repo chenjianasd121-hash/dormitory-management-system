@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.dormitory.module.accommodation.mapper.AccommodationRecordMapper">
+ <sql id="columns">ar.id,ar.student_user_id student_id,s.student_no,u.display_name student_name,ar.bed_id,b.id building_id,b.campus,b.name building_name,r.room_no,bed.bed_no,r.room_type,ar.status,ar.check_in_date,ar.check_out_date,
+  (SELECT GROUP_CONCAT(mu.display_name ORDER BY mu.display_name SEPARATOR '、') FROM manager_building mb JOIN sys_user mu ON mu.id=mb.manager_user_id AND mu.enabled=1 AND mu.deleted=0 WHERE mb.building_id=b.id) manager_name,
+  b.manager_phone,
+  (SELECT GROUP_CONCAT(ru.display_name ORDER BY ru.display_name SEPARATOR '、') FROM accommodation_record rar JOIN dorm_bed rbed ON rbed.id=rar.bed_id JOIN sys_user ru ON ru.id=rar.student_user_id WHERE rar.active_flag=1 AND rbed.room_id=r.id AND rar.student_user_id&lt;&gt;ar.student_user_id) roommate_names,
+  ar.version</sql>
+ <sql id="joins">FROM accommodation_record ar JOIN sys_user u ON u.id=ar.student_user_id JOIN student_profile s ON s.user_id=u.id JOIN dorm_bed bed ON bed.id=ar.bed_id JOIN dorm_room r ON r.id=bed.room_id JOIN dorm_building b ON b.id=r.building_id</sql>
+ <select id="selectActiveByStudent" resultType="com.university.dormitory.module.accommodation.entity.AccommodationRecordEntity">SELECT id,student_user_id,bed_id,status,active_flag,check_in_date,check_out_date,end_reason,created_at,created_by,updated_at,updated_by,version FROM accommodation_record WHERE student_user_id=#{studentId} AND active_flag=1 LIMIT 1</select>
+ <select id="selectActiveByStudentForUpdate" resultType="com.university.dormitory.module.accommodation.entity.AccommodationRecordEntity">SELECT id,student_user_id,bed_id,status,active_flag,check_in_date,check_out_date,end_reason,created_at,created_by,updated_at,updated_by,version FROM accommodation_record WHERE student_user_id=#{studentId} AND active_flag=1 FOR UPDATE</select>
+ <select id="pageView" resultType="com.university.dormitory.module.accommodation.mapper.AccommodationRecordRow">SELECT <include refid="columns"/> <include refid="joins"/> WHERE 1=1
+  <if test="studentId != null">AND ar.student_user_id=#{studentId}</if>
+  <if test="keyword != null and keyword != ''">AND (s.student_no LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\' OR u.display_name LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\' OR r.room_no LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\')</if>
+  <if test="restricted">AND b.id IN <foreach collection="buildingIds" item="id" open="(" separator="," close=")">#{id}</foreach></if>
+  ORDER BY ar.active_flag DESC,ar.created_at DESC</select>
+ <select id="findCurrentView" resultType="com.university.dormitory.module.accommodation.mapper.AccommodationRecordRow">SELECT <include refid="columns"/> <include refid="joins"/> WHERE ar.student_user_id=#{studentId} AND ar.active_flag=1 LIMIT 1</select>
+</mapper>

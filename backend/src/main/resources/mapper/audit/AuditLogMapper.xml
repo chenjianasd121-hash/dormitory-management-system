@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.dormitory.module.audit.mapper.AuditLogMapper">
+  <select id="pageView" resultType="com.university.dormitory.module.audit.mapper.AuditLogRow">
+    SELECT a.id,a.operator_user_id AS operatorUserId,u.display_name AS operatorName,
+      a.operator_roles AS operatorRoles,a.action_code AS actionCode,a.resource_type AS resourceType,
+      a.resource_id AS resourceId,a.result,a.summary,a.client_ip AS clientIp,a.trace_id AS traceId,
+      a.created_at AS createdAt
+    FROM operation_audit_log a LEFT JOIN sys_user u ON u.id=a.operator_user_id WHERE 1=1
+    <if test="actionCode != null">AND a.action_code=#{actionCode}</if>
+    <if test="result != null">AND a.result=#{result}</if>
+    <if test="keyword != null">AND (a.summary LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\' OR a.trace_id=#{keyword} OR u.display_name LIKE CONCAT('%',#{keyword},'%') ESCAPE '\\')</if>
+    ORDER BY a.created_at DESC,a.id DESC
+  </select>
+</mapper>
